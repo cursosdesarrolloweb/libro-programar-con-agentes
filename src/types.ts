@@ -13,6 +13,7 @@ export type Loan = {
   lentOn: string;
   dueOn: string;
   returnedOn: string | null;
+  renewals?: number;
 };
 
 export type Library = {

@@ -1,4 +1,9 @@
-import { lendBook, overdueLoans, returnBook } from './loans.ts';
+import {
+  lendBook,
+  overdueLoans,
+  renewLoan,
+  returnBook,
+} from './loans.ts';
 import { loadLibrary, saveLibrary } from './store.ts';
 
 const FILE = 'data/library.json';
@@ -14,6 +19,9 @@ if (command === 'prestar') {
 } else if (command === 'devolver') {
   returnBook(library, first, today);
   console.log('Devuelto');
+} else if (command === 'renovar') {
+  const loan = renewLoan(library, first, today);
+  console.log(`Renovado hasta el ${loan.dueOn}`);
 } else if (command === 'retrasos') {
   for (const loan of overdueLoans(library, today)) {
     const book = library.books.find((b) => b.id === loan.bookId);
@@ -23,7 +31,7 @@ if (command === 'prestar') {
     console.log(`${book?.title}: ${member?.email}, ${loan.dueOn}`);
   }
 } else {
-  console.log('Comandos: prestar, devolver y retrasos');
+  console.log('Comandos: prestar, devolver, renovar y retrasos');
 }
 
 saveLibrary(FILE, library);

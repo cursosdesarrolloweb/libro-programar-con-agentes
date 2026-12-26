@@ -3,6 +3,9 @@ import type { Library, Loan } from './types.ts';
 
 export const LOAN_DAYS = 21;
 export const MAX_LOANS = 3;
+export const RENEWAL_DAYS = 14;
+export const MAX_RENEWALS = 2;
+export const LATE_RENEWAL_DAYS = 7;
 
 export function lendBook(
   library: Library,
@@ -40,6 +43,29 @@ export function returnBook(
   );
   if (!loan) throw new Error('El libro no está prestado');
   loan.returnedOn = today;
+  return loan;
+}
+
+export function renewLoan(
+  library: Library,
+  bookId: number,
+  today: string,
+): Loan {
+  const loan = library.loans.find(
+    (item) => item.bookId === bookId && !item.returnedOn,
+  );
+  if (!loan) throw new Error('El libro no está prestado');
+  const renewals = loan.renewals ?? 0;
+  if (renewals >= MAX_RENEWALS) {
+    throw new Error('Ya se ha renovado 2 veces');
+  }
+  if (today > addDays(loan.dueOn, LATE_RENEWAL_DAYS)) {
+    throw new Error('Lleva más de una semana de retraso');
+  }
+  const dueOn = addDays(today, RENEWAL_DAYS);
+  // Renovar pronto no adelanta la devolución.
+  if (dueOn > loan.dueOn) loan.dueOn = dueOn;
+  loan.renewals = renewals + 1;
   return loan;
 }
 

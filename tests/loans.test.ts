@@ -2,6 +2,7 @@ import { expect, test } from 'vitest';
 import {
   lendBook,
   overdueLoans,
+  renewLoan,
   returnBook,
 } from '../src/loans.ts';
 import type { Library } from '../src/types.ts';
@@ -65,4 +66,58 @@ test('el día del vencimiento todavía no hay retraso', () => {
 
   expect(overdueLoans(library, '2026-10-26')).toEqual([]);
   expect(overdueLoans(library, '2026-10-27')).toHaveLength(1);
+});
+
+test('renovar da 14 días desde el día de la renovación', () => {
+  const library = createLibrary();
+  lendBook(library, 1, MEMBER, '2026-10-05');
+
+  const loan = renewLoan(library, 1, '2026-10-20');
+
+  expect(loan.dueOn).toBe('2026-11-03');
+});
+
+test('solo se puede renovar 2 veces', () => {
+  const library = createLibrary();
+  lendBook(library, 1, MEMBER, '2026-10-05');
+  renewLoan(library, 1, '2026-10-20');
+  renewLoan(library, 1, '2026-11-01');
+
+  expect(() => renewLoan(library, 1, '2026-11-10')).toThrow(
+    'Ya se ha renovado 2 veces',
+  );
+});
+
+test('con retraso se puede renovar hasta el séptimo día', () => {
+  const library = createLibrary();
+  lendBook(library, 1, MEMBER, '2026-10-05');
+
+  const loan = renewLoan(library, 1, '2026-11-02');
+
+  expect(loan.dueOn).toBe('2026-11-16');
+});
+
+test('no se renueva con más de una semana de retraso', () => {
+  const library = createLibrary();
+  lendBook(library, 1, MEMBER, '2026-10-05');
+
+  expect(() => renewLoan(library, 1, '2026-11-03')).toThrow(
+    'Lleva más de una semana de retraso',
+  );
+});
+
+test('no se renueva un libro que no está prestado', () => {
+  expect(() => renewLoan(createLibrary(), 1, '2026-10-05')).toThrow(
+    'El libro no está prestado',
+  );
+});
+
+test('renovar pronto no adelanta la devolución', () => {
+  const library = createLibrary();
+  lendBook(library, 1, MEMBER, '2026-10-05');
+
+  const loan = renewLoan(library, 1, '2026-10-06');
+
+  expect(loan.dueOn).toBe('2026-10-26');
+  expect(loan.renewals).toBe(1);
 });
