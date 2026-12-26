@@ -57,6 +57,10 @@ if (command === 'prestar') {
   console.log(
     notices.join('\n\n---\n\n') || 'No hay avisos que enviar',
   );
+} else if (command === 'personas') {
+  for (const member of library.members) {
+    console.log(`${member.name}: ${member.email}`);
+  }
 } else if (command === 'buscar') {
   const books = searchBooks(library, ids.join(' '));
   if (books.length === 0) {
@@ -69,7 +73,7 @@ if (command === 'prestar') {
 } else {
   console.log(
     'Comandos: prestar, devolver, renovar, reservar, cancelar, ' +
-      'retrasos, avisos y buscar',
+      'retrasos, avisos, personas y buscar',
   );
 }
 
