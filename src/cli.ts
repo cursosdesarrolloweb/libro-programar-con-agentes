@@ -1,3 +1,5 @@
+import { searchBooks } from './books.ts';
+import { formatDate } from './dates.ts';
 import {
   lendBook,
   overdueLoans,
@@ -30,8 +32,24 @@ if (command === 'prestar') {
     );
     console.log(`${book?.title}: ${member?.email}, ${loan.dueOn}`);
   }
+} else if (command === 'buscar') {
+  const books = searchBooks(library, ids.join(' '));
+  if (books.length === 0) {
+    console.log('No hay ningún libro con ese título');
+  }
+  for (const book of books) {
+    const loan = library.loans.find(
+      (l) => l.bookId === book.id && !l.returnedOn,
+    );
+    const status = loan
+      ? `prestado hasta el ${formatDate(loan.dueOn)}`
+      : 'disponible';
+    console.log(`${book.id} · ${book.title} · ${status}`);
+  }
 } else {
-  console.log('Comandos: prestar, devolver, renovar y retrasos');
+  console.log(
+    'Comandos: prestar, devolver, renovar, retrasos y buscar',
+  );
 }
 
 saveLibrary(FILE, library);
