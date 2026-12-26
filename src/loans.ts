@@ -75,9 +75,12 @@ export function renewLoan(
     throw new Error('Lleva más de una semana de retraso');
   }
   const dueOn = addDays(today, RENEWAL_DAYS);
-  // Renovar pronto no adelanta la devolución.
-  if (dueOn > loan.dueOn) loan.dueOn = dueOn;
-  loan.renewals = renewals + 1;
+  // Renovar pronto no adelanta la devolución. Si la fecha no
+  // cambia, no cuenta como renovación.
+  if (dueOn > loan.dueOn) {
+    loan.dueOn = dueOn;
+    loan.renewals = renewals + 1;
+  }
   return loan;
 }
 

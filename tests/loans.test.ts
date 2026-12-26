@@ -119,7 +119,20 @@ test('renovar pronto no adelanta la devolución', () => {
   const loan = renewLoan(library, 1, '2026-10-06');
 
   expect(loan.dueOn).toBe('2026-10-26');
-  expect(loan.renewals).toBe(1);
+});
+
+test('si la fecha no cambia, no cuenta como renovación', () => {
+  const library = createLibrary();
+  lendBook(library, 1, MEMBER, '2026-10-05');
+  // Antes del día 12 y justo el 12, la fecha sigue siendo el 26.
+  renewLoan(library, 1, '2026-10-06');
+  renewLoan(library, 1, '2026-10-12');
+
+  renewLoan(library, 1, '2026-10-20');
+  const loan = renewLoan(library, 1, '2026-11-01');
+
+  expect(loan.dueOn).toBe('2026-11-15');
+  expect(loan.renewals).toBe(2);
 });
 
 test('no repite número si se ha borrado un préstamo antiguo', () => {
