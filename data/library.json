@@ -1,0 +1,50 @@
+{
+  "books": [
+    {
+      "id": 1,
+      "title": "Nada"
+    },
+    {
+      "id": 2,
+      "title": "El Quijote"
+    },
+    {
+      "id": 3,
+      "title": "La colmena"
+    },
+    {
+      "id": 4,
+      "title": "Platero y yo"
+    }
+  ],
+  "members": [
+    {
+      "id": 1,
+      "name": "Persona 1",
+      "email": "persona1@example.com"
+    },
+    {
+      "id": 2,
+      "name": "Persona 2",
+      "email": "persona2@example.com"
+    }
+  ],
+  "loans": [
+    {
+      "id": 1,
+      "bookId": 1,
+      "memberId": 1,
+      "lentOn": "2026-09-01",
+      "dueOn": "2026-09-22",
+      "returnedOn": "2026-09-20"
+    },
+    {
+      "id": 2,
+      "bookId": 3,
+      "memberId": 2,
+      "lentOn": "2026-09-14",
+      "dueOn": "2026-10-05",
+      "returnedOn": null
+    }
+  ]
+}
