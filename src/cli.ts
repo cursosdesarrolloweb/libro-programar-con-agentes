@@ -6,6 +6,7 @@ import {
   renewLoan,
   returnBook,
 } from './loans.ts';
+import { overdueNotices } from './notices.ts';
 import {
   bookQueue,
   cancelReservation,
@@ -51,6 +52,11 @@ if (command === 'prestar') {
     );
     console.log(`${book?.title}: ${member?.email}, ${loan.dueOn}`);
   }
+} else if (command === 'avisos') {
+  const notices = overdueNotices(library, today);
+  console.log(
+    notices.join('\n\n---\n\n') || 'No hay avisos que enviar',
+  );
 } else if (command === 'buscar') {
   const books = searchBooks(library, ids.join(' '));
   if (books.length === 0) {
@@ -63,7 +69,7 @@ if (command === 'prestar') {
 } else {
   console.log(
     'Comandos: prestar, devolver, renovar, reservar, cancelar, ' +
-      'retrasos y buscar',
+      'retrasos, avisos y buscar',
   );
 }
 
