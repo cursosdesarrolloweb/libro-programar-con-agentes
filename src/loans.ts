@@ -27,7 +27,7 @@ export function lendBook(
     throw new Error('Ya tiene 3 libros prestados');
   }
   const loan: Loan = {
-    id: library.loans.length + 1,
+    id: Math.max(0, ...library.loans.map((item) => item.id)) + 1,
     bookId,
     memberId,
     lentOn: today,

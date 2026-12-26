@@ -121,3 +121,15 @@ test('renovar pronto no adelanta la devolución', () => {
   expect(loan.dueOn).toBe('2026-10-26');
   expect(loan.renewals).toBe(1);
 });
+
+test('no repite número si se ha borrado un préstamo antiguo', () => {
+  const library = createLibrary();
+  lendBook(library, 1, MEMBER, '2026-10-05');
+  lendBook(library, 2, MEMBER, '2026-10-05');
+  library.loans.shift();
+
+  const loan = lendBook(library, 3, OTHER, '2026-10-06');
+
+  expect(library.loans.map((item) => item.id)).toEqual([2, 3]);
+  expect(loan.id).toBe(3);
+});
