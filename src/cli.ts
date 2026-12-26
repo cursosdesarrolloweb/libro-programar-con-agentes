@@ -20,7 +20,7 @@ if (command === 'prestar') {
     const member = library.members.find(
       (m) => m.id === loan.memberId,
     );
-    console.log(`${book?.title}: ${member?.name}, ${loan.dueOn}`);
+    console.log(`${book?.title}: ${member?.email}, ${loan.dueOn}`);
   }
 } else {
   console.log('Comandos: prestar, devolver y retrasos');
