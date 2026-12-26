@@ -1,4 +1,5 @@
 import { addDays } from './dates.ts';
+import { bookQueue, hold, remove } from './reservations.ts';
 import type { Library, Loan } from './types.ts';
 
 export const LOAN_DAYS = 21;
@@ -17,6 +18,10 @@ export function lendBook(
   if (open.some((loan) => loan.bookId === bookId)) {
     throw new Error('El libro ya está prestado');
   }
+  const [next] = bookQueue(library, bookId, today);
+  if (next && next.memberId !== memberId) {
+    throw new Error('El libro está apartado para otra persona');
+  }
   const own = open.filter((loan) => loan.memberId === memberId);
   if (own.length >= MAX_LOANS) {
     throw new Error('Ya tiene 3 libros prestados');
@@ -30,6 +35,8 @@ export function lendBook(
     returnedOn: null,
   };
   library.loans.push(loan);
+  // Ya lo tiene: deja la cola.
+  if (next) remove(library, next);
   return loan;
 }
 
@@ -43,6 +50,8 @@ export function returnBook(
   );
   if (!loan) throw new Error('El libro no está prestado');
   loan.returnedOn = today;
+  const [next] = bookQueue(library, bookId, today);
+  if (next) hold(next, today);
   return loan;
 }
 
@@ -55,6 +64,9 @@ export function renewLoan(
     (item) => item.bookId === bookId && !item.returnedOn,
   );
   if (!loan) throw new Error('El libro no está prestado');
+  if (bookQueue(library, bookId, today).length > 0) {
+    throw new Error('El libro está reservado');
+  }
   const renewals = loan.renewals ?? 0;
   if (renewals >= MAX_RENEWALS) {
     throw new Error('Ya se ha renovado 2 veces');

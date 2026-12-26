@@ -16,8 +16,17 @@ export type Loan = {
   renewals?: number;
 };
 
+export type Reservation = {
+  bookId: number;
+  memberId: number;
+  reservedOn: string;
+  // Solo lo tiene quien puede recoger el libro ya devuelto.
+  heldUntil?: string;
+};
+
 export type Library = {
   books: Book[];
   members: Member[];
   loans: Loan[];
+  reservations?: Reservation[];
 };

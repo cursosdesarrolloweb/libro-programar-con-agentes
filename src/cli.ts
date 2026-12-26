@@ -1,4 +1,4 @@
-import { searchBooks } from './books.ts';
+import { bookStatus, searchBooks } from './books.ts';
 import { formatDate } from './dates.ts';
 import {
   lendBook,
@@ -6,6 +6,11 @@ import {
   renewLoan,
   returnBook,
 } from './loans.ts';
+import {
+  bookQueue,
+  cancelReservation,
+  reserveBook,
+} from './reservations.ts';
 import { loadLibrary, saveLibrary } from './store.ts';
 
 const FILE = 'data/library.json';
@@ -21,9 +26,23 @@ if (command === 'prestar') {
 } else if (command === 'devolver') {
   returnBook(library, first, today);
   console.log('Devuelto');
+  const [next] = bookQueue(library, first, today);
+  if (next?.heldUntil) {
+    const member = library.members.find((m) => m.id === next.memberId);
+    console.log(
+      `Apartado para ${member?.name} (${member?.email}) ` +
+        `hasta el ${formatDate(next.heldUntil)}`,
+    );
+  }
 } else if (command === 'renovar') {
   const loan = renewLoan(library, first, today);
   console.log(`Renovado hasta el ${loan.dueOn}`);
+} else if (command === 'reservar') {
+  reserveBook(library, first, second, today);
+  console.log('Reservado');
+} else if (command === 'cancelar') {
+  cancelReservation(library, first, second, today);
+  console.log('Reserva cancelada');
 } else if (command === 'retrasos') {
   for (const loan of overdueLoans(library, today)) {
     const book = library.books.find((b) => b.id === loan.bookId);
@@ -38,17 +57,13 @@ if (command === 'prestar') {
     console.log('No hay ningún libro con ese título');
   }
   for (const book of books) {
-    const loan = library.loans.find(
-      (l) => l.bookId === book.id && !l.returnedOn,
-    );
-    const status = loan
-      ? `prestado hasta el ${formatDate(loan.dueOn)}`
-      : 'disponible';
+    const status = bookStatus(library, book.id, today);
     console.log(`${book.id} · ${book.title} · ${status}`);
   }
 } else {
   console.log(
-    'Comandos: prestar, devolver, renovar, retrasos y buscar',
+    'Comandos: prestar, devolver, renovar, reservar, cancelar, ' +
+      'retrasos y buscar',
   );
 }
 
